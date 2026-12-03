@@ -1,0 +1,21 @@
+# glossary.example.yaml
+# Copy to <book>.wnt/glossary.yaml (or pass --glossary path/to/file.yaml).
+# The tool NEVER writes this file: your entries and comments are safe, and they always
+# win over entries discovered automatically (those go to glossary.auto.yaml).
+# You can reuse the same file for every volume of a series.
+
+terms:
+  - source: 林风
+    target: Lin Feng
+    kind: character              # optional: character | place | organization | skill | item | other
+    aliases: [风哥]              # optional: other spellings that must map to the same name
+    note: "male lead, speaks bluntly"   # optional: hint for the translator
+
+  - source: 霜之哀伤
+    target: Frostmourne
+    kind: item
+
+# Compact form is also accepted (source: target):
+#
+# terms:
+#   天剑宗: Heavenly Sword Sect

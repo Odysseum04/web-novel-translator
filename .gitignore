@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# Per-book working data (cache, auto glossary, reports)
+*.wnt/
+# Local secrets / config overrides
+.env
+config.local.yaml
+# Books
+*.epub
+!tests/data/*.epub

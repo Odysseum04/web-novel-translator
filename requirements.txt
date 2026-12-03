@@ -1,0 +1,12 @@
+# Runtime dependencies (the same list lives in pyproject.toml).
+# Preferred install:  pip install -e .
+anthropic>=2.16
+lxml>=5.0
+PyYAML>=6.0
+tqdm>=4.66
+
+# Optional: OpenAI-compatible provider
+# openai>=1.75
+
+# Development
+# pytest>=8

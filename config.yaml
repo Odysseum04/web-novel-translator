@@ -1,0 +1,60 @@
+# config.yaml - web-novel-translator
+# Every key is optional; omitted keys use the built-in defaults shown here.
+# This file never contains secrets: the API key comes from an environment variable.
+
+provider:
+  name: anthropic                 # anthropic | openai | fake (offline demo)
+  model: claude-haiku-5-5         # translation agent. Run `wnt models` to list the IDs your key can use.
+  api_key_env: ANTHROPIC_API_KEY  # NAME of the environment variable holding the key
+  # base_url: null                # custom endpoint / proxy
+
+  # Reasoning effort (low | medium | high | xhigh | max). Haiku 5.5 thinks adaptively and
+  # defaults to "medium"; thinking tokens are billed as output. "low" is plenty for translation.
+  effort: low
+
+  # Sampling temperature. Left unset: some recent models restrict sampling parameters.
+  # If you set it and the model refuses it, the tool retries without it.
+  # temperature: 0.4
+
+  max_output_tokens: 64000        # per request, thinking included (Haiku 5.5 allows up to 128K)
+  context_window: 1000000         # Haiku 5.5: 1M tokens
+  request_timeout: 900            # seconds
+
+  # Optional: prices in USD per million tokens, to display cost figures.
+  # Take them from https://platform.claude.com/docs/en/about-claude/pricing
+  # price_input_per_mtok: 0.0
+  # price_output_per_mtok: 0.0
+
+translation:
+  # --- How requests are built -------------------------------------------------
+  # A paragraph is NEVER cut. A chapter that fits in this budget is sent as ONE request.
+  # Longer chapters are split in balanced parts, between paragraphs only (preferably at
+  # scene breaks). Raise it to send bigger requests; lower it if you hit rate limits.
+  max_input_tokens: 24000
+  output_expansion: 1.5           # expected output/input token ratio (caps the request size)
+
+  # Continuity: this many already-translated paragraphs are re-sent (read-only) with each request.
+  context_units: 8
+  context_max_tokens: 1500
+
+  # --- Style ------------------------------------------------------------------
+  # Free text appended to the prompt. Example:
+  # style_notes: |
+  #   Use "tu" between close friends, "vous" otherwise.
+  #   Keep Japanese honorifics (-san, -sama) untranslated.
+  style_notes: ""
+
+  # --- Glossary ---------------------------------------------------------------
+  auto_glossary: true             # let the model propose new names (written to glossary.auto.yaml)
+  max_glossary_terms: 150         # max entries injected per request
+
+  # --- Robustness -------------------------------------------------------------
+  transient_retries: 6            # rate limit / network / overload: exponential back-off
+  retry_base_delay: 5
+  retry_max_delay: 120
+  validation_attempts: 3          # attempts for a paragraph whose answer is malformed
+
+  translate_metadata: true        # table of contents, book title and description (full-book runs)
+
+logging:
+  level: INFO                     # DEBUG | INFO | WARNING | ERROR
