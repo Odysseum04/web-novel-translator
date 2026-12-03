@@ -73,12 +73,14 @@ def build_system_prompt(source_lang: str, target_lang: str, style_notes: str = "
         "- Do not explain, annotate or add translator's notes inside the text.",
         "",
         "NEW TERMS",
-        "After the last segment you may add a <new_terms> block listing proper names and "
-        "recurring specialised terms (characters, places, organisations, skills, items) that "
-        "appear in this passage and are NOT already in the glossary, with the rendering you "
+        "After the last segment, ALWAYS finish with a <new_terms> block. List in it the proper "
+        "names and recurring specialised terms (characters, places, organisations, skills, items) "
+        "that appear in this passage and are NOT already in the glossary, with the rendering you "
         'chose: <term source="..." target="..." kind="character|place|organization|skill|item|other"/>. '
-        "Only list real proper nouns or fixed terms, at most 30, using their dictionary form "
-        "as written in the source text. Omit the block if there is nothing to add.",
+        "Use the dictionary form as written in the source text, real proper nouns or fixed terms "
+        "only, at most 30. Include names you left unchanged (e.g. a person's name kept as is): "
+        "they matter for consistency. If there is truly nothing, write an empty block: "
+        "<new_terms></new_terms>.",
     ]
     if style_notes.strip():
         lines += ["", "PROJECT-SPECIFIC INSTRUCTIONS (from the user)", style_notes.strip()]
