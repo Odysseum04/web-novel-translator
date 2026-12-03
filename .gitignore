@@ -13,3 +13,6 @@ config.local.yaml
 # Books
 *.epub
 !tests/data/*.epub
+dist/
+build/
+*.spec

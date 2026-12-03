@@ -72,7 +72,29 @@ drops it automatically if the model rejects it). Adding a provider = one class +
 The pipeline emits `JobStarted`, `DocumentStarted`, `ChunkTranslated`, `DocumentFinished`, `Notice`,
 `JobFinished` to any callable. The CLI draws a progress bar from them.
 
-## Preparing the consumer app (second phase)
+## The desktop app (phase 2, implemented)
+
+`webnovtrans/app/` is a second front-end over `TranslationJob`, packaged with PyInstaller:
+
+```
+launcher.py   free port, single instance (instance.json), opens the browser, idle shutdown
+server.py     stdlib ThreadingHTTPServer, REST API + static files; 127.0.0.1 only
+context.py    application logic (settings, library, glossary, translation) -- no HTTP inside
+jobs.py       one background job, event stream folded into a polled status
+library.py    one folder per book: source.epub, book.json, project/, output/
+settings.py   settings.json + API key in the OS vault (keyring) or a user-only file
+static/       index.html, app.css, app.js (vanilla JS, FR/EN, no build step)
+```
+
+Why a local web UI and not a plain HTML file: a page cannot rewrite EPUB archives, keep a resumable
+cache or hold secrets safely; a local server reuses 100 % of the Python core (no second implementation).
+
+Security: the server listens on 127.0.0.1 only; every API call needs a random per-launch token (given
+to the page in the URL *fragment*), a valid `Host` header (DNS rebinding) and a same-origin `Origin`.
+The API key is never returned by any endpoint. Downloads use a whitelist of file names. All server data
+is inserted in the page with `textContent` (no `innerHTML`).
+
+## Original preparation notes (phase 1)
 
 What is already in place:
 

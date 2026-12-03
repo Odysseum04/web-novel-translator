@@ -17,13 +17,13 @@ from .base import LLMRequest, LLMResponse, Provider
 class OpenAIProvider(Provider):
     name = "openai"
 
-    def __init__(self, cfg: ProviderConfig) -> None:
+    def __init__(self, cfg: ProviderConfig, api_key: str | None = None) -> None:
         try:
             import openai
         except ImportError as exc:  # pragma: no cover
             raise FatalProviderError("Install the OpenAI extra: pip install 'web-novel-translator[openai]'") from exc
         self._openai = openai
-        key = os.environ.get(cfg.api_key_env)
+        key = api_key or os.environ.get(cfg.api_key_env)
         if not key:
             raise FatalProviderError(f"API key not found: set the {cfg.api_key_env} environment variable.")
         self._cfg = cfg

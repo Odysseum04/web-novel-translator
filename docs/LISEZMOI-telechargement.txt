@@ -1,0 +1,27 @@
+WEB NOVEL TRANSLATOR
+====================
+
+Traduisez vos livres EPUB avec l'IA Claude (Anthropic).
+
+DEMARRAGE RAPIDE
+1. Double-cliquez sur le programme "WebNovelTranslator".
+2. Votre navigateur s'ouvre sur l'interface (si rien ne s'affiche, relancez le programme).
+3. Reglages > collez votre cle API Anthropic > "Tester la cle" > "Enregistrer".
+4. Mes livres > glissez votre fichier .epub > Ouvrir > "Test : 3 chapitres" > Lancer.
+
+AVERTISSEMENTS DU SYSTEME (normal, le programme n'est pas signe numeriquement)
+- Windows : "Windows a protege votre ordinateur" -> cliquez "Informations complementaires"
+  puis "Executer quand meme".
+- macOS : clic droit sur l'application > "Ouvrir" > "Ouvrir".
+- Linux : rendez le fichier executable (chmod +x WebNovelTranslator) puis lancez-le.
+
+OU SONT MES FICHIERS ?
+Dossier "Documents/Web Novel Translator" (bouton "Ouvrir le dossier" dans l'application).
+
+EN CAS DE PROBLEME
+Le journal se trouve dans :
+- Windows : %APPDATA%\WebNovelTranslator\app.log
+- macOS   : ~/Library/Application Support/WebNovelTranslator/app.log
+- Linux   : ~/.config/WebNovelTranslator/app.log
+
+Guide complet : https://github.com/Odysseum04/web-novel-translator

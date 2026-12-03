@@ -172,6 +172,44 @@ class Glossary:
                 os.unlink(tmp)
             raise
 
+    def save_manual(self, terms: Iterable[Term]) -> None:
+        """Replace the hand-written glossary (used by the app's editor, never by the pipeline).
+
+        The previous file is kept as ``<name>.bak``: comments written by hand are not preserved.
+        """
+        if not self.manual_path:
+            raise GlossaryError("No manual glossary path configured.")
+        cleaned = []
+        seen = set()
+        for t in terms:
+            source, target = t.source.strip(), t.target.strip()
+            if not source or not target or source.casefold() in seen:
+                continue
+            seen.add(source.casefold())
+            cleaned.append(Term(source, target, t.kind.strip(), t.note.strip(),
+                                [a.strip() for a in t.aliases if a.strip()], "manual"))
+        text = ("# Glossary edited with web-novel-translator. Entries here always win over glossary.auto.yaml.\n"
+                + yaml.safe_dump({"terms": [t.to_yaml() for t in cleaned]}, allow_unicode=True, sort_keys=False))
+        self.manual_path.parent.mkdir(parents=True, exist_ok=True)
+        if self.manual_path.exists():
+            self.manual_path.with_suffix(".yaml.bak").write_text(
+                self.manual_path.read_text(encoding="utf-8"), encoding="utf-8")
+        tmp = self.manual_path.with_suffix(".yaml.tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, self.manual_path)
+        self.load()
+
+    def remove_auto(self, source: str) -> bool:
+        """Forget an automatically discovered term (no effect on manual entries)."""
+        with self._lock:
+            term = self._terms.get(source.strip().casefold())
+            if term is None or term.origin != "auto":
+                return False
+            del self._terms[source.strip().casefold()]
+            self._rebuild()
+            self._save_auto()
+        return True
+
     # -- queries --------------------------------------------------------------
 
     def __len__(self) -> int:

@@ -7,15 +7,15 @@ from ..errors import ConfigError
 from .base import LLMRequest, LLMResponse, Provider
 
 
-def create_provider(cfg: ProviderConfig) -> Provider:
+def create_provider(cfg: ProviderConfig, api_key: str | None = None) -> Provider:
     """Instantiate the provider named in ``cfg.name`` (SDKs are imported lazily)."""
     name = cfg.name.lower()
     if name == "anthropic":
         from .anthropic_provider import AnthropicProvider
-        return AnthropicProvider(cfg)
+        return AnthropicProvider(cfg, api_key)
     if name == "openai":
         from .openai_provider import OpenAIProvider
-        return OpenAIProvider(cfg)
+        return OpenAIProvider(cfg, api_key)
     if name == "fake":
         from .fake import FakeProvider
         return FakeProvider()

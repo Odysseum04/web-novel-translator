@@ -104,6 +104,7 @@ class ChapterEstimate:
     tokens: int
     requests: int
     cached_units: int
+    title: str = ""
 
 
 def unit_scope(scope: str, path: str, index: int) -> str:
@@ -141,9 +142,10 @@ def estimate(package: EpubPackage, cfg: AppConfig, *, from_chapter: int = 1,
             hits = cache.get_many(keys.values())
             pending = [u for u in units if keys[u.index] not in hits]
             cached = len(units) - len(pending)
+        heading = next((u for u in units if u.kind == "heading"), units[0] if units else None)
         rows.append(ChapterEstimate(
             chapter.number, chapter.path, len(units), sum(u.tokens for u in units),
-            len(plan_chunks(pending, budget)), cached))
+            len(plan_chunks(pending, budget)), cached, heading.plain[:80] if heading else ""))
     return rows
 
 

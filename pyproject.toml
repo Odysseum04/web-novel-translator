@@ -18,13 +18,18 @@ dependencies = [
 
 [project.optional-dependencies]
 openai = ["openai>=1.75"]
+app = ["keyring>=24"]
 dev = ["pytest>=8"]
 
 [project.scripts]
 wnt = "webnovtrans.cli:main"
+wnt-app = "webnovtrans.app.launcher:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"webnovtrans.app" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

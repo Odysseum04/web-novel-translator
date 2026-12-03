@@ -1,0 +1,75 @@
+name: Build and release
+
+# Every push/PR runs the tests. Pushing a tag like v2.0.0 also builds the apps for
+# Windows, macOS and Linux and publishes them on the GitHub "Releases" page.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, label: windows, asset: WebNovelTranslator-windows.zip }
+          - { os: macos-latest,   label: macos,   asset: WebNovelTranslator-macos.zip }
+          - { os: ubuntu-latest,  label: linux,   asset: WebNovelTranslator-linux.tar.gz }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[app,dev]" pyinstaller
+      - name: Tests
+        run: python -m pytest -q
+      - name: Build the application
+        run: python packaging/build.py
+      - name: Package (Windows)
+        if: matrix.label == 'windows'
+        shell: pwsh
+        run: |
+          Copy-Item docs/LISEZMOI-telechargement.txt dist/LISEZMOI.txt
+          Compress-Archive -Path dist/WebNovelTranslator.exe, dist/LISEZMOI.txt -DestinationPath ${{ matrix.asset }}
+      - name: Package (macOS)
+        if: matrix.label == 'macos'
+        run: |
+          cp docs/LISEZMOI-telechargement.txt dist/LISEZMOI.txt
+          cd dist && ditto -c -k --keepParent WebNovelTranslator.app ../${{ matrix.asset }}
+      - name: Package (Linux)
+        if: matrix.label == 'linux'
+        run: |
+          cp docs/LISEZMOI-telechargement.txt dist/LISEZMOI.txt
+          tar -czf ${{ matrix.asset }} -C dist WebNovelTranslator LISEZMOI.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: true

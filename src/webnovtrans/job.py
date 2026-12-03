@@ -44,8 +44,9 @@ class JobSpec:
 
 class TranslationJob:
     def __init__(self, cfg: AppConfig, spec: JobSpec, sink: EventSink = null_sink,
-                 provider: Optional[Provider] = None) -> None:
+                 provider: Optional[Provider] = None, api_key: Optional[str] = None) -> None:
         self.cfg, self.spec, self.sink = cfg, spec, sink
+        self._api_key = api_key
         self.project = Project.for_book(spec.input, spec.project_dir, spec.glossary)
         self._provider = provider
         self._cancel = threading.Event()
@@ -56,7 +57,7 @@ class TranslationJob:
     def run(self) -> Report:
         spec = self.spec
         self.project.ensure()
-        provider = self._provider or create_provider(self.cfg.provider)
+        provider = self._provider or create_provider(self.cfg.provider, self._api_key)
         cache = TranslationCache(self.project.cache_path)
         glossary = Glossary(self.project.glossary_path, self.project.auto_glossary_path)
         pipeline = Pipeline(

@@ -23,6 +23,7 @@ from ..errors import EpubError
 
 _CONTAINER_NS = "urn:oasis:names:tc:opendocument:xmlns:container"
 _OPF_NS = "http://www.idpf.org/2007/opf"
+_DC_NS = "http://purl.org/dc/elements/1.1/"
 XHTML_TYPES = ("application/xhtml+xml", "text/html")
 NCX_TYPE = "application/x-dtbncx+xml"
 
@@ -63,6 +64,7 @@ class EpubPackage:
         self.manifest: dict[str, ManifestItem] = {}
         self.spine: list[str] = []
         self.toc_id: str | None = None
+        self.title = self.creator = self.language = ""
         self._parse_opf()
 
     # -- lifecycle ----------------------------------------------------------
@@ -118,6 +120,10 @@ class EpubPackage:
         spine = root.find(".//o:spine", ns)
         if spine is None:
             raise EpubError("The OPF file has no <spine>.")
+        for field_name in ("title", "creator", "language"):
+            el = root.find(f".//{{{_DC_NS}}}{field_name}")
+            if el is not None and (el.text or "").strip():
+                setattr(self, field_name, " ".join(el.text.split()))
         self.toc_id = spine.get("toc")
         self.spine = [ref.get("idref") for ref in spine.iterfind("o:itemref", ns) if ref.get("idref")]
 

@@ -132,6 +132,11 @@ def build_parser() -> argparse.ArgumentParser:
     gl = sub.add_parser("glossary", help="Show the glossary of a project.")
     _add_common(gl)
 
+    ap = sub.add_parser("app", help="Open the graphical interface in your browser.")
+    ap.add_argument("--no-browser", action="store_true", help="Do not open the browser automatically.")
+    ap.add_argument("--port", type=int, default=0)
+    ap.add_argument("-v", "--verbose", action="store_true")
+
     ca = sub.add_parser("cache", help="Cache maintenance for a project.")
     ca.add_argument("action", choices=["stats", "clear"])
     _add_common(ca)
@@ -281,7 +286,13 @@ def cmd_cache(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_app(args: argparse.Namespace) -> int:
+    from .app.launcher import run_app
+    return run_app(open_browser=not args.no_browser, port=args.port, verbose=args.verbose)
+
+
 COMMANDS = {
+    "app": cmd_app,
     "translate": cmd_translate, "estimate": cmd_estimate, "inspect": cmd_inspect,
     "show-chapters": cmd_inspect, "models": cmd_models, "glossary": cmd_glossary, "cache": cmd_cache,
 }

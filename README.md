@@ -7,6 +7,14 @@ byte-for-byte intact except for the text.
 > Version 2 is a rewrite of the first prototype (a single script around the OpenAI API).
 > See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design and the UI roadmap.
 
+## Use it without touching code (desktop app)
+
+Download the app for your system from the **Releases** page, unzip it and double-click
+**WebNovelTranslator**. Your browser opens a local interface (nothing is sent anywhere except the text to
+translate, to Anthropic): add your API key, drop an `.epub`, pick chapters, translate, download.
+Step-by-step guide in French: [docs/GUIDE_UTILISATEUR.md](docs/GUIDE_UTILISATEUR.md).
+From source: `pip install -e ".[app]"` then `wnt app`.
+
 ## Highlights
 
 | Problem in v1 | Solution in v2 |
@@ -90,7 +98,7 @@ pip install -e .[dev]
 pytest
 ```
 
-The suite (60+ tests) runs offline with a fake provider and a generated EPUB. **It has not been run
+The suite (70+ tests) runs offline with a fake provider and a generated EPUB. **It has not been run
 against the live Anthropic API**: see "Known limits" below.
 
 ## Known limits

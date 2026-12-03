@@ -28,8 +28,9 @@ def _retry_after(exc: anthropic.APIStatusError) -> float | None:
 class AnthropicProvider(Provider):
     name = "anthropic"
 
-    def __init__(self, cfg: ProviderConfig) -> None:
-        key = os.environ.get(cfg.api_key_env)
+    def __init__(self, cfg: ProviderConfig, api_key: str | None = None) -> None:
+        """*api_key* (e.g. from a desktop app's secret store) wins over the environment."""
+        key = api_key or os.environ.get(cfg.api_key_env)
         if not key:
             raise FatalProviderError(
                 f"API key not found: set the {cfg.api_key_env} environment variable "
